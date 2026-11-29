@@ -186,6 +186,7 @@ class ScenarioRejection:
 class Evaluation:
     approved: bool
     scenarios_checked: int
+    circuit_count: int = 0
     rejections: List[ScenarioRejection] = field(default_factory=list)
 
     def to_dict(self) -> dict:
@@ -193,6 +194,7 @@ class Evaluation:
             "approved": self.approved,
             "status": "approved" if self.approved else "rejected",
             "scenarios_checked": self.scenarios_checked,
+            "circuits_checked": self.circuit_count,
             "rejections": [rejection.to_dict() for rejection in self.rejections],
         }
 
@@ -325,5 +327,6 @@ def evaluate(topology: Topology, circuits: Iterable[CircuitPlan]) -> Evaluation:
     return Evaluation(
         approved=not rejections,
         scenarios_checked=len(scenarios),
+        circuit_count=len(plans),
         rejections=rejections,
     )

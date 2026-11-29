@@ -19,6 +19,7 @@ The file format is a small JSON document::
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from dataclasses import dataclass
@@ -51,6 +52,33 @@ class Topology:
     nodes: Tuple[str, ...]
     links: Tuple[Link, ...]
     cables: Tuple[str, ...]
+
+    @property
+    def fingerprint(self) -> str:
+        """Stable digest of everything that affects admission decisions.
+
+        Identity covers the name, every directed link, its capacity and the
+        cable it belongs to.  Node list order and JSON formatting do not
+        matter.  The stored plans are valid exactly as long as this digest is
+        unchanged.
+        """
+
+        payload = {
+            "name": self.name,
+            "links": sorted(
+                [
+                    link.from_node,
+                    link.to_node,
+                    float(link.capacity),
+                    link.cable,
+                ]
+                for link in self.links
+            ),
+        }
+        encoded = json.dumps(
+            payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
 
     def link_by_edge(self) -> Dict[Tuple[str, str], Link]:
         return {link.edge: link for link in self.links}

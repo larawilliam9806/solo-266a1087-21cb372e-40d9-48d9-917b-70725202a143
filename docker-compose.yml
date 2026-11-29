@@ -10,8 +10,10 @@ services:
       DATABASE_PATH: /data/circuits.sqlite3
     volumes:
       - approval-data:/data
-      # Uncomment to use a different local topology without rebuilding:
-      # - ./topology.json:/app/topology.json:ro
+      # Mount a new topology without rebuilding.  The service validates it
+      # against every effective plan on startup; if any scenario cannot be
+      # served it refuses to start and the previous state is left intact.
+      - ./topology.json:/app/topology.json:ro
     restart: unless-stopped
 
 volumes:
